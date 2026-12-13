@@ -1,0 +1,1269 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#101714" />
+  <title>TipFlow | Restaurant Tip Management By M.Adeeb Ali Software Developer</title>
+
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #101714;
+      --panel: #18221e;
+      --panel2: #202c26;
+      --border: #2a3931;
+      --text: #edf5ef;
+      --muted: #92a49a;
+      --green: #b5f36a;
+      --green-dark: #24351c;
+      --orange: #ffb56b;
+      --red: #ff7777;
+      --blue: #85baff;
+      --shadow: 0 15px 45px rgba(0,0,0,.16);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      transition: background .25s, color .25s;
+    }
+
+    body.light {
+      --bg: #f3f6f2;
+      --panel: #ffffff;
+      --panel2: #edf2ed;
+      --border: #dce5dc;
+      --text: #17231b;
+      --muted: #738077;
+      --green: #558d23;
+      --green-dark: #edf5e5;
+      --shadow: 0 15px 45px rgba(0,0,0,.05);
+    }
+
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    button:disabled { opacity: .5; cursor: not-allowed; }
+
+    .app {
+      min-height: 100vh;
+      display: flex;
+    }
+
+    .sidebar {
+      width: 255px;
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      padding: 27px 17px;
+      position: fixed;
+      inset: 0 auto 0 0;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      padding: 0 9px 34px;
+    }
+
+    .brand-icon {
+      width: 43px;
+      height: 43px;
+      display: grid;
+      place-items: center;
+      border-radius: 13px;
+      background: var(--green);
+      color: #172314;
+      font-size: 23px;
+      font-weight: 900;
+    }
+
+    .brand h2 {
+      font: 800 21px Manrope;
+      margin: 0;
+      letter-spacing: -1px;
+    }
+
+    .brand small { color: var(--muted); font-size: 11px; }
+
+    .nav-label {
+      padding: 12px 12px 9px;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+    }
+
+    .nav-btn {
+      display: flex;
+      align-items: center;
+      width: 100%;
+      gap: 13px;
+      background: transparent;
+      border: 0;
+      color: var(--muted);
+      border-radius: 10px;
+      padding: 13px;
+      margin-bottom: 5px;
+      text-align: left;
+      transition: .2s;
+      font-weight: 600;
+    }
+
+    .nav-btn:hover, .nav-btn.active {
+      background: var(--green-dark);
+      color: var(--green);
+    }
+
+    .nav-btn .ico { font-size: 18px; width: 22px; }
+
+    .sidebar-bottom { margin-top: auto; }
+
+    .profile {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      border-top: 1px solid var(--border);
+      padding: 19px 7px 0;
+    }
+
+    .avatar {
+      width: 39px;
+      height: 39px;
+      border-radius: 12px;
+      background: #354b38;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      color: #d4f5b2;
+    }
+
+    .profile strong { font-size: 12px; display: block; }
+    .profile small { font-size: 10px; color: var(--muted); }
+
+    .main {
+      margin-left: 255px;
+      width: calc(100% - 255px);
+      padding: 28px 38px 50px;
+      max-width: 1800px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 30px;
+      gap: 15px;
+    }
+
+    .topbar h1 {
+      font: 800 27px Manrope;
+      letter-spacing: -1px;
+      margin: 0;
+    }
+
+    .topbar p { color: var(--muted); font-size: 12px; margin: 6px 0 0; }
+
+    .top-actions { display: flex; align-items: center; gap: 10px; }
+
+    .icon-btn {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 14px;
+      color: var(--text);
+    }
+
+    .primary {
+      background: var(--green);
+      color: #172314;
+      font-weight: 800;
+      border: 0;
+      border-radius: 9px;
+      padding: 12px 17px;
+      transition: .2s;
+    }
+
+    .primary:hover { filter: brightness(1.08); transform: translateY(-1px); }
+
+    .secondary {
+      background: var(--panel2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 9px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 17px;
+      margin-bottom: 22px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 21px;
+      box-shadow: var(--shadow);
+      min-width: 0;
+    }
+
+    .stat-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .stat-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--panel2);
+      display: grid;
+      place-items: center;
+      font-size: 17px;
+    }
+
+    .stat-value {
+      font: 800 27px Manrope;
+      margin-top: 17px;
+      letter-spacing: -1px;
+    }
+
+    .stat-note { color: var(--muted); font-size: 11px; margin-top: 7px; }
+
+    .green-text { color: var(--green); }
+    .orange-text { color: var(--orange); }
+
+    .content-grid {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 19px;
+      margin-bottom: 20px;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 21px;
+    }
+
+    .card-head h3 {
+      font: 800 15px Manrope;
+      margin: 0;
+    }
+
+    .card-head small { color: var(--muted); font-size: 11px; }
+
+    .chart-wrap { height: 240px; position: relative; }
+
+    .activity-list { display: grid; gap: 18px; }
+
+    .activity {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .activity-left { display: flex; align-items: center; gap: 11px; }
+
+    .activity-icon {
+      width: 38px;
+      height: 38px;
+      background: var(--panel2);
+      display: grid;
+      place-items: center;
+      border-radius: 11px;
+    }
+
+    .activity strong { font-size: 12px; display: block; }
+    .activity small { font-size: 10px; color: var(--muted); }
+
+    .amount { font-weight: 800; color: var(--green); font-size: 12px; }
+
+    .table-wrap { overflow-x: auto; }
+
+    table { width: 100%; border-collapse: collapse; min-width: 560px; }
+
+    th {
+      color: var(--muted);
+      font-size: 10px;
+      letter-spacing: .8px;
+      text-transform: uppercase;
+      text-align: left;
+      padding: 12px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    td {
+      font-size: 12px;
+      padding: 15px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    tbody tr:last-child td { border-bottom: 0; }
+
+    .employee-cell { display: flex; align-items: center; gap: 10px; font-weight: 700; }
+
+    .mini-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--green-dark);
+      color: var(--green);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+    }
+
+    .status {
+      background: var(--green-dark);
+      color: var(--green);
+      padding: 5px 9px;
+      border-radius: 20px;
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .search {
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 11px 14px;
+      width: 250px;
+      outline: none;
+    }
+
+    .search:focus, .field:focus { border-color: var(--green); }
+
+    .employee-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 17px;
+    }
+
+    .employee-card { text-align: center; }
+
+    .employee-card .big-avatar {
+      width: 65px;
+      height: 65px;
+      margin: 0 auto 13px;
+      border-radius: 19px;
+      display: grid;
+      place-items: center;
+      background: var(--green-dark);
+      color: var(--green);
+      font-size: 22px;
+      font-weight: 800;
+    }
+
+    .employee-card h3 { font-size: 14px; margin: 0 0 5px; }
+    .employee-card p { color: var(--muted); font-size: 11px; margin: 0; }
+    .employee-card .earnings { font: 800 21px Manrope; margin: 19px 0 5px; }
+
+    .calculator-layout {
+      display: grid;
+      grid-template-columns: 1.2fr .8fr;
+      gap: 20px;
+    }
+
+    .field-group { margin-bottom: 17px; }
+
+    .field-group label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .field {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 12px;
+      outline: none;
+    }
+
+    .tip-options {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .tip-option {
+      padding: 11px 5px;
+      background: var(--panel2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      font-weight: 700;
+    }
+
+    .tip-option.selected {
+      background: var(--green-dark);
+      color: var(--green);
+      border-color: var(--green);
+    }
+
+    .receipt {
+      background: var(--panel2);
+      border: 1px dashed var(--border);
+      padding: 19px;
+      border-radius: 12px;
+    }
+
+    .receipt-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 11px 0;
+      font-size: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .receipt-row:last-child { border: 0; }
+
+    .receipt-total {
+      font: 800 25px Manrope;
+      color: var(--green);
+    }
+
+    .employee-check {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+      gap: 10px;
+    }
+
+    .employee-check input { accent-color: var(--green); }
+
+    .employee-check input[type=number] {
+      width: 90px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 7px;
+      border-radius: 7px;
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,.65);
+      z-index: 50;
+      display: grid;
+      place-items: center;
+      padding: 18px;
+    }
+
+    .modal {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 17px;
+      padding: 24px;
+      width: min(100%, 440px);
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow);
+    }
+
+    .modal h2 { font: 800 19px Manrope; margin: 0 0 21px; }
+
+    .modal-actions { display: flex; gap: 10px; margin-top: 20px; }
+    .modal-actions button { flex: 1; }
+
+    .danger { color: var(--red); }
+
+    .empty {
+      text-align: center;
+      padding: 35px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 25px;
+      right: 25px;
+      z-index: 100;
+      padding: 14px 20px;
+      border-radius: 10px;
+      background: var(--green);
+      color: #172314;
+      font-size: 12px;
+      font-weight: 800;
+      box-shadow: var(--shadow);
+      animation: appear .25s ease;
+    }
+
+    @keyframes appear {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .section-title {
+      font: 800 21px Manrope;
+      margin: 0 0 7px;
+    }
+
+    .section-subtitle { color: var(--muted); font-size: 12px; margin: 0 0 22px; }
+
+    .report-grid {
+      display: grid;
+      grid-template-columns: repeat(2,1fr);
+      gap: 18px;
+    }
+
+    .hidden { display: none; }
+
+    @media(max-width:1100px) {
+      .stats { grid-template-columns: repeat(2,1fr); }
+      .employee-grid { grid-template-columns: repeat(2,1fr); }
+      .main { padding: 25px; }
+    }
+
+    @media(max-width:800px) {
+      .sidebar { width: 72px; padding: 20px 9px; }
+      .brand { padding: 0 5px 30px; }
+      .brand h2, .brand small, .nav-btn span:not(.ico),
+      .nav-label, .profile-info { display: none; }
+      .brand-icon { width: 45px; height: 45px; }
+      .nav-btn { justify-content: center; padding: 13px 5px; }
+      .nav-btn .ico { font-size: 21px; }
+      .profile { justify-content: center; padding: 17px 0 0; }
+      .main { margin-left: 72px; width: calc(100% - 72px); padding: 22px 15px; }
+      .content-grid, .calculator-layout { grid-template-columns: 1fr; }
+      .topbar h1 { font-size: 21px; }
+      .topbar { align-items: flex-start; }
+    }
+
+    @media(max-width:500px) {
+      .stats { gap: 9px; }
+      .card { padding: 15px; }
+      .stat-value { font-size: 21px; }
+      .employee-grid { grid-template-columns: 1fr; }
+      .top-actions .icon-btn { padding: 10px; }
+      .top-actions .primary { padding: 10px; font-size: 11px; }
+      .report-grid { grid-template-columns: 1fr; }
+      .search { width: 100%; }
+    }
+  </style>
+</head>
+
+<body>
+<div id="root"></div>
+
+<script type="text/babel">
+const { useState, useEffect, useMemo, useRef } = React;
+
+const money = value => '$' + Number(value || 0).toFixed(2);
+const today = () => new Date().toISOString().slice(0,10);
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+
+const initialEmployees = [
+  {id:'e1',name:'Alex Morgan',role:'Senior Waiter',category:'Waiter',tips:385.50},
+  {id:'e2',name:'Sophia Chen',role:'Head Chef',category:'Chef',tips:310.00},
+  {id:'e3',name:'James Wilson',role:'Bartender',category:'Bartender',tips:275.75},
+  {id:'e4',name:'Olivia Davis',role:'Waiter',category:'Waiter',tips:245.00},
+  {id:'e5',name:'Noah Martin',role:'Restaurant Manager',category:'Manager',tips:180.00},
+  {id:'e6',name:'Emma Taylor',role:'Kitchen Staff',category:'Kitchen Staff',tips:165.25}
+];
+
+const initialTransactions = [
+  {id:'t1',date:today(),customer:'Walk-in Customer',bill:125,tip:25,total:150,method:'Cash',employees:['e1','e3']},
+  {id:'t2',date:today(),customer:'Table 08',bill:200,tip:30,total:230,method:'Card (Demo)',employees:['e2','e4']},
+  {id:'t3',date:today(),customer:'Walk-in Customer',bill:85,tip:12.75,total:97.75,method:'Cash',employees:['e1','e4']}
+];
+
+function load(key, fallback) {
+  try {
+    const value = localStorage.getItem(key);
+    return value ? JSON.parse(value) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function App() {
+  const [employees,setEmployees] = useState(() => load('tipflow_employees',initialEmployees));
+  const [transactions,setTransactions] = useState(() => load('tipflow_transactions',initialTransactions));
+  const [page,setPage] = useState('dashboard');
+  const [dark,setDark] = useState(() => load('tipflow_dark',true));
+  const [search,setSearch] = useState('');
+  const [modal,setModal] = useState(null);
+  const [toast,setToast] = useState('');
+  const [period,setPeriod] = useState('all');
+  const [employeeForm,setEmployeeForm] = useState({name:'',role:'Waiter',category:'Waiter'});
+  const [editingId,setEditingId] = useState(null);
+
+  const [bill,setBill] = useState('100');
+  const [percentage,setPercentage] = useState(15);
+  const [customTip,setCustomTip] = useState('');
+  const [customer,setCustomer] = useState('');
+  const [method,setMethod] = useState('Cash');
+  const [splitMode,setSplitMode] = useState('equal');
+  const [selected,setSelected] = useState(['e1','e3']);
+  const [customShares,setCustomShares] = useState({});
+  const [historyFilter,setHistoryFilter] = useState('all');
+
+  const chartRef = useRef(null);
+  const chartInstance = useRef(null);
+
+  useEffect(() => {
+    localStorage.setItem('tipflow_employees',JSON.stringify(employees));
+  },[employees]);
+
+  useEffect(() => {
+    localStorage.setItem('tipflow_transactions',JSON.stringify(transactions));
+  },[transactions]);
+
+  useEffect(() => {
+    localStorage.setItem('tipflow_dark',JSON.stringify(dark));
+    document.body.classList.toggle('light',!dark);
+  },[dark]);
+
+  const notify = message => {
+    setToast(message);
+    setTimeout(() => setToast(''),2500);
+  };
+
+  const tip = customTip !== '' ? Math.max(0,Number(customTip)||0) :
+    Math.max(0,(Number(bill)||0)*percentage/100);
+
+  const total = (Number(bill)||0)+tip;
+
+  const chosenEmployees = employees.filter(e => selected.includes(e.id));
+
+  const getShare = (id) => {
+    if(splitMode === 'custom') {
+      return Math.max(0,Number(customShares[id])||0);
+    }
+    return chosenEmployees.length ? tip/chosenEmployees.length : 0;
+  };
+
+  const totalCustomShares = chosenEmployees.reduce((sum,e)=>sum+getShare(e.id),0);
+
+  const todayTransactions = transactions.filter(t=>t.date===today());
+  const todayTips = todayTransactions.reduce((s,t)=>s+t.tip,0);
+  const totalTips = transactions.reduce((s,t)=>s+t.tip,0);
+  const totalSales = transactions.reduce((s,t)=>s+t.bill,0);
+
+  const recentTransactions = [...transactions].slice(0,5);
+
+  const employeeTotal = id => transactions.reduce((sum,t)=>{
+    if(!t.shares) return sum;
+    return sum+(Number(t.shares[id])||0);
+  },0);
+
+  const displayedEmployees = employees.filter(e =>
+    (e.name+' '+e.role+' '+e.category).toLowerCase().includes(search.toLowerCase())
+  );
+
+  const filteredTransactions = transactions.filter(t => {
+    if(historyFilter==='today') return t.date===today();
+    if(historyFilter==='week') {
+      const d=new Date(t.date+'T00:00:00');
+      const diff=(new Date()-d)/86400000;
+      return diff>=0 && diff<7;
+    }
+    return true;
+  });
+
+  const chartData = useMemo(()=>{
+    return Array.from({length:7},(_,i)=>{
+      const d=new Date();
+      d.setDate(d.getDate()-(6-i));
+      const key=d.toISOString().slice(0,10);
+      return {
+        label:d.toLocaleDateString('en-US',{weekday:'short'}),
+        value:transactions.filter(t=>t.date===key).reduce((s,t)=>s+t.tip,0)
+      };
+    });
+  },[transactions]);
+
+  useEffect(()=>{
+    if(page!=='dashboard' || !chartRef.current) return;
+    if(chartInstance.current) chartInstance.current.destroy();
+
+    chartInstance.current=new Chart(chartRef.current,{
+      type:'line',
+      data:{
+        labels:chartData.map(d=>d.label),
+        datasets:[{
+          label:'Tips',
+          data:chartData.map(d=>d.value),
+          borderColor:'#b5f36a',
+          backgroundColor:'rgba(181,243,106,.12)',
+          borderWidth:3,
+          fill:true,
+          tension:.4,
+          pointRadius:4,
+          pointBackgroundColor:'#b5f36a'
+        }]
+      },
+      options:{
+        responsive:true,
+        maintainAspectRatio:false,
+        plugins:{legend:{display:false}},
+        scales:{
+          x:{grid:{display:false},ticks:{color:'#92a49a'}},
+          y:{beginAtZero:true,grid:{color:dark?'#2a3931':'#e4e9e4'},ticks:{color:'#92a49a'}}
+        }
+      }
+    });
+
+    return ()=> {
+      if(chartInstance.current) chartInstance.current.destroy();
+    };
+  },[page,chartData,dark]);
+
+  function openAddEmployee() {
+    setEditingId(null);
+    setEmployeeForm({name:'',role:'Waiter',category:'Waiter'});
+    setModal('employee');
+  }
+
+  function saveEmployee() {
+    if(!employeeForm.name.trim()) return notify('Please enter employee name.');
+
+    if(editingId) {
+      setEmployees(prev=>prev.map(e=>e.id===editingId?{
+        ...e,...employeeForm
+      }:e));
+      notify('Employee updated successfully.');
+    } else {
+      setEmployees(prev=>[...prev,{
+        id:uid(),...employeeForm,tips:0
+      }]);
+      notify('New employee added.');
+    }
+    setModal(null);
+  }
+
+  function editEmployee(e) {
+    setEditingId(e.id);
+    setEmployeeForm({name:e.name,role:e.role,category:e.category});
+    setModal('employee');
+  }
+
+  function deleteEmployee(id) {
+    if(!confirm('Delete this employee? Their previous tip records will remain in transaction history.')) return;
+    setEmployees(prev=>prev.filter(e=>e.id!==id));
+    setSelected(prev=>prev.filter(x=>x!==id));
+    notify('Employee removed.');
+  }
+
+  function toggleEmployee(id) {
+    setSelected(prev=>prev.includes(id)?prev.filter(x=>x!==id):[...prev,id]);
+  }
+
+  function saveTransaction() {
+    if(!bill || Number(bill)<=0) return notify('Enter a valid bill amount.');
+    if(!chosenEmployees.length) return notify('Select at least one employee.');
+    if(tip<0 || !Number.isFinite(tip)) return notify('Invalid tip amount.');
+
+    if(splitMode==='custom' && Math.abs(totalCustomShares-tip)>.01) {
+      return notify('Custom shares must equal the total tip.');
+    }
+
+    const shares={};
+    chosenEmployees.forEach(e=>shares[e.id]=getShare(e.id));
+
+    const transaction={
+      id:uid(),
+      date:today(),
+      customer:customer.trim()||'Walk-in Customer',
+      bill:Number(bill),
+      tip,
+      total,
+      method,
+      employees:chosenEmployees.map(e=>e.id),
+      shares
+    };
+
+    setTransactions(prev=>[transaction,...prev]);
+
+    setEmployees(prev=>prev.map(e=>shares[e.id]!==undefined?
+      {...e,tips:e.tips+shares[e.id]}:e
+    ));
+
+    setCustomer('');
+    setCustomTip('');
+    setBill('100');
+    notify('Tip transaction saved successfully!');
+    setPage('history');
+  }
+
+  function deleteTransaction(id) {
+    if(!confirm('Delete this transaction and reverse its employee tip allocations?')) return;
+    const tx=transactions.find(t=>t.id===id);
+    if(!tx) return;
+
+    setEmployees(prev=>prev.map(e=>({
+      ...e,
+      tips:Math.max(0,e.tips-(Number(tx.shares?.[e.id])||0))
+    })));
+    setTransactions(prev=>prev.filter(t=>t.id!==id));
+    notify('Transaction deleted and allocations reversed.');
+  }
+
+  function exportCSV() {
+    const rows=[
+      ['Date','Customer','Bill','Tip','Total','Method','Employees'],
+      ...transactions.map(t=>[
+        t.date,t.customer,t.bill,t.tip,t.total,t.method,
+        t.employees.map(id=>employees.find(e=>e.id===id)?.name||'Removed employee').join('; ')
+      ])
+    ];
+    const csv=rows.map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');
+    const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');
+    a.href=url;
+    a.download='tipflow-report.csv';
+    a.click();
+    URL.revokeObjectURL(url);
+    notify('CSV report exported.');
+  }
+
+  function resetDemo() {
+    if(!confirm('Restore original demo data? Current local data will be replaced.')) return;
+    setEmployees(initialEmployees);
+    setTransactions(initialTransactions);
+    notify('Demo data restored.');
+  }
+
+  const navItems=[
+    {id:'dashboard',icon:'▦',label:'Dashboard',group:'MAIN'},
+    {id:'calculator',icon:'◎',label:'Tip Calculator'},
+    {id:'employees',icon:'♙',label:'Employees'},
+    {id:'history',icon:'◷',label:'Transactions'},
+    {id:'reports',icon:'▤',label:'Reports',group:'MANAGEMENT'}
+  ];
+
+  const titles={
+    dashboard:'Dashboard',
+    calculator:'Tip Calculator',
+    employees:'Employee Management',
+    history:'Transaction History',
+    reports:'Analytics & Reports'
+  };
+
+  function Header() {
+    return <div className="topbar">
+      <div>
+        <h1>{titles[page]}</h1>
+        <p>Welcome back, Admin. Here's your restaurant overview.</p>
+      </div>
+      <div className="top-actions">
+        <button className="icon-btn" onClick={()=>setDark(!dark)} title="Toggle theme">
+          {dark?'☀️':'🌙'}
+        </button>
+        <button className="primary" onClick={()=>setPage('calculator')}>＋ New Tip</button>
+      </div>
+    </div>;
+  }
+
+  function Stats() {
+    const stats=[
+      {label:"Today's Tips",value:money(todayTips),icon:'💰',note:`${todayTransactions.length} transactions today`},
+      {label:'Total Tips',value:money(totalTips),icon:'✦',note:'All recorded transactions'},
+      {label:'Total Sales',value:money(totalSales),icon:'↗',note:'Recorded bill amounts'},
+      {label:'Employees',value:employees.length,icon:'♙',note:'Active team members'}
+    ];
+
+    return <div className="stats">
+      {stats.map((s,i)=><div className="card" key={s.label}>
+        <div className="stat-top">
+          {s.label}<span className="stat-icon">{s.icon}</span>
+        </div>
+        <div className="stat-value">{s.value}</div>
+        <div className="stat-note">{s.note}</div>
+      </div>)}
+    </div>;
+  }
+
+  function Dashboard() {
+    return <>
+      <Stats/>
+      <div className="content-grid">
+        <div className="card">
+          <div className="card-head">
+            <div><h3>Tip Revenue Overview</h3><small>Daily tip distribution · Last 7 days</small></div>
+            <span className="status">LIVE DATA</span>
+          </div>
+          <div className="chart-wrap"><canvas ref={chartRef}></canvas></div>
+        </div>
+
+        <div className="card">
+          <div className="card-head">
+            <div><h3>Recent Activity</h3><small>Latest tip transactions</small></div>
+            <button className="secondary" onClick={()=>setPage('history')}>View all</button>
+          </div>
+          <div className="activity-list">
+            {recentTransactions.length===0?<div className="empty">No transactions yet.</div>:
+              recentTransactions.map(t=><div className="activity" key={t.id}>
+                <div className="activity-left">
+                  <div className="activity-icon">💵</div>
+                  <div><strong>{t.customer}</strong><small>{t.date} · {t.method}</small></div>
+                </div>
+                <div className="amount">+{money(t.tip)}</div>
+              </div>)}
+          </div>
+        </div>
+      </div>
+
+      <div className="card">
+        <div className="card-head">
+          <div><h3>Top Performing Employees</h3><small>Employee tip distribution summary</small></div>
+          <button className="secondary" onClick={()=>setPage('employees')}>Manage team</button>
+        </div>
+        <div className="table-wrap">
+          <table>
+            <thead><tr><th>Employee</th><th>Role</th><th>Total tips</th><th>Share</th><th>Status</th></tr></thead>
+            <tbody>
+              {[...employees].sort((a,b)=>employeeTotal(b.id)-employeeTotal(a.id)).slice(0,5).map(e=>
+                <tr key={e.id}>
+                  <td><div className="employee-cell"><div className="mini-avatar">{e.name[0]}</div>{e.name}</div></td>
+                  <td>{e.role}</td>
+                  <td className="green-text">{money(employeeTotal(e.id))}</td>
+                  <td>{totalTips?((employeeTotal(e.id)/totalTips)*100).toFixed(1):'0.0'}%</td>
+                  <td><span className="status">Active</span></td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </>;
+  }
+
+  function Calculator() {
+    return <>
+      <h2 className="section-title">Calculate & Distribute Tips</h2>
+      <p className="section-subtitle">Enter the customer bill, choose a tip percentage and allocate tips to your team.</p>
+
+      <div className="calculator-layout">
+        <div className="card">
+          <div className="card-head"><h3>01. Payment Details</h3><span className="status">NEW ENTRY</span></div>
+
+          <div className="field-group">
+            <label>Customer / Table Name</label>
+            <input className="field" placeholder="e.g. Table 08" value={customer} onChange={e=>setCustomer(e.target.value)}/>
+          </div>
+
+          <div className="field-group">
+            <label>Restaurant Bill Amount ($)</label>
+            <input className="field" type="number" min="0" step=".01" value={bill} onChange={e=>{setBill(e.target.value);setCustomTip('')}}/>
+          </div>
+
+          <div className="field-group">
+            <label>Select Tip Percentage</label>
+            <div className="tip-options">
+              {[5,10,15,18,20,25].map(n=><button key={n} className={'tip-option '+(percentage===n&&customTip===''?'selected':'')} onClick={()=>{setPercentage(n);setCustomTip('')}}>{n}%</button>)}
+              <button className={'tip-option '+(customTip!==''?'selected':'')} onClick={()=>setCustomTip('0')}>Custom</button>
+            </div>
+          </div>
+
+          {customTip!==''&&<div className="field-group">
+            <label>Custom Tip Amount ($)</label>
+            <input className="field" type="number" min="0" value={customTip} onChange={e=>setCustomTip(e.target.value)}/>
+          </div>}
+
+          <div className="field-group">
+            <label>Payment Method</label>
+            <select className="field" value={method} onChange={e=>setMethod(e.target.value)}>
+              <option>Cash</option>
+              <option>Card (Demo)</option>
+              <option>Digital Wallet (Demo)</option>
+            </select>
+            <small style={{color:'var(--muted)',fontSize:10}}>Payment methods are recorded for demonstration; no actual payment is processed.</small>
+          </div>
+
+          <div className="card-head" style={{marginTop:28}}>
+            <h3>02. Select Employees</h3>
+            <span className="status">{chosenEmployees.length} SELECTED</span>
+          </div>
+
+          {employees.length===0?<div className="empty">Add employees before creating a transaction.</div>:
+            employees.map(e=><label className="employee-check" key={e.id}>
+              <span><input type="checkbox" checked={selected.includes(e.id)} onChange={()=>toggleEmployee(e.id)}/> &nbsp;{e.name} <small style={{color:'var(--muted)'}}>({e.category})</small></span>
+              <strong>{money(e.tips)}</strong>
+            </label>)}
+
+          <div className="field-group" style={{marginTop:20}}>
+            <label>Distribution Method</label>
+            <select className="field" value={splitMode} onChange={e=>setSplitMode(e.target.value)}>
+              <option value="equal">Equal Distribution</option>
+              <option value="custom">Custom Distribution</option>
+            </select>
+          </div>
+
+          {splitMode==='custom'&&chosenEmployees.map(e=><div className="field-group" key={e.id}>
+            <label>{e.name} — Tip Share ($)</label>
+            <input className="field" type="number" min="0" value={customShares[e.id]??''} onChange={ev=>setCustomShares(p=>({...p,[e.id]:ev.target.value}))}/>
+          </div>)}
+
+          {splitMode==='custom'&&<p style={{fontSize:11,color:Math.abs(totalCustomShares-tip)<.01?'var(--green)':'var(--orange)'}}>
+            Allocated: {money(totalCustomShares)} / {money(tip)}
+          </p>}
+
+          <button className="primary" style={{width:'100%',marginTop:15}} onClick={saveTransaction}>✓ Save Tip Transaction</button>
+        </div>
+
+        <div className="card" style={{height:'fit-content'}}>
+          <div className="card-head"><h3>Payment Summary</h3><span>🧾</span></div>
+          <div className="receipt">
+            <div style={{textAlign:'center',paddingBottom:16}}>
+              <div style={{fontSize:23}}>✦</div>
+              <h3 style={{margin:'7px 0'}}>TIPFLOW RECEIPT</h3>
+              <small style={{color:'var(--muted)'}}>Restaurant tip summary</small>
+            </div>
+            <div className="receipt-row"><span>Customer</span><strong>{customer||'Walk-in Customer'}</strong></div>
+            <div className="receipt-row"><span>Bill amount</span><strong>{money(bill)}</strong></div>
+            <div className="receipt-row"><span>Tip rate</span><strong>{customTip!==''?'Custom':percentage+'%'}</strong></div>
+            <div className="receipt-row"><span>Tip amount</span><strong className="green-text">{money(tip)}</strong></div>
+            <div className="receipt-row"><span>Payment method</span><strong>{method}</strong></div>
+            <div className="receipt-row" style={{paddingTop:20}}>
+              <strong>Total payment</strong><span className="receipt-total">{money(total)}</span>
+            </div>
+          </div>
+
+          <h3 style={{fontSize:13,marginTop:24}}>Employee Allocation</h3>
+          {chosenEmployees.length===0?<p style={{color:'var(--muted)',fontSize:12}}>Select employees to preview their share.</p>:
+            chosenEmployees.map(e=><div className="employee-check" key={e.id}>
+              <span>{e.name}</span>
+              <strong className="green-text">{money(getShare(e.id))}</strong>
+            </div>)}
+
+          <div style={{marginTop:18,padding:13,background:'var(--green-dark)',borderRadius:10,fontSize:11,color:'var(--green)'}}>
+            ✓ {splitMode==='equal'?'Tips are distributed equally among selected employees.':'Custom shares must add up exactly to the tip amount.'}
+          </div>
+        </div>
+      </div>
+    </>;
+  }
+
+  function Employees() {
+    return <>
+      <h2 className="section-title">Our Restaurant Team</h2>
+      <p className="section-subtitle">Manage staff, categories and tip earnings.</p>
+      <div className="toolbar">
+        <input className="search" placeholder="⌕ Search employees..." value={search} onChange={e=>setSearch(e.target.value)}/>
+        <button className="primary" onClick={openAddEmployee}>＋ Add Employee</button>
+      </div>
+      <div className="employee-grid">
+        {displayedEmployees.map(e=><div className="card employee-card" key={e.id}>
+          <div className="big-avatar">{e.name[0]}</div>
+          <h3>{e.name}</h3>
+          <p>{e.role} · {e.category}</p>
+          <div className="earnings green-text">{money(employeeTotal(e.id))}</div>
+          <small style={{color:'var(--muted)'}}>Recorded tip earnings</small>
+          <div style={{display:'flex',gap:8,marginTop:19}}>
+            <button className="secondary" style={{flex:1}} onClick={()=>editEmployee(e)}>✎ Edit</button>
+            <button className="secondary danger" style={{flex:1}} onClick={()=>deleteEmployee(e.id)}>Delete</button>
+          </div>
+        </div>)}
+      </div>
+      {displayedEmployees.length===0&&<div className="card empty">No employees found.</div>}
+    </>;
+  }
+
+  function History() {
+    return <>
+      <h2 className="section-title">Transaction Records</h2>
+      <p className="section-subtitle">Review, track and manage all recorded tip payments.</p>
+      <div className="toolbar">
+        <select className="field" style={{width:170}} value={historyFilter} onChange={e=>setHistoryFilter(e.target.value)}>
+          <option value="all">All transactions</option>
+          <option value="today">Today</option>
+          <option value="week">Last 7 days</option>
+        </select>
+        <button className="secondary" onClick={exportCSV}>⇩ Export CSV</button>
+      </div>
+      <div className="card">
+        <div className="table-wrap">
+          <table>
+            <thead><tr><th>Date</th><th>Customer</th><th>Bill</th><th>Tip</th><th>Total</th><th>Method</th><th>Action</th></tr></thead>
+            <tbody>
+              {filteredTransactions.map(t=><tr key={t.id}>
+                <td>{t.date}</td>
+                <td><strong>{t.customer}</strong></td>
+                <td>{money(t.bill)}</td>
+                <td className="green-text">{money(t.tip)}</td>
+                <td><strong>{money(t.total)}</strong></td>
+                <td>{t.method}</td>
+                <td><button className="secondary danger" onClick={()=>deleteTransaction(t.id)}>Delete</button></td>
+              </tr>)}
+            </tbody>
+          </table>
+          {filteredTransactions.length===0&&<div className="empty">No transactions found for this filter.</div>}
+        </div>
+      </div>
+    </>;
+  }
+
+  function Reports() {
+    const avg=transactions.length?totalTips/transactions.length:0;
+    const distributed=employees.reduce((s,e)=>s+employeeTotal(e.id),0);
+    return <>
+      <h2 className="section-title">Restaurant Analytics</h2>
+      <p className="section-subtitle">A detailed overview of tip collection and employee distribution.</p>
+
+      <div className="stats">
+        <div className="card"><div className="stat-top">Total Tips <span>💰</span></div><div className="stat-value green-text">{money(totalTips)}</div><div className="stat-note">All recorded tips</div></div>
+        <div className="card"><div className="stat-top">Average Tip <span>◈</span></div><div className="stat-value">{money(avg)}</div><div className="stat-note">Per transaction</div></div>
+        <div className="card"><div className="stat-top">Transactions <span>▤</span></div><div className="stat-value">{transactions.length}</div><div className="stat-note">Recorded payments</div></div>
+        <div className="card"><div className="stat-top">Distributed <span>✓</span></div><div className="stat-value green-text">{money(distributed)}</div><div className="stat-note">Employee allocations</div></div>
+      </div>
+
+      <div className="report-grid">
+        <div className="card">
+          <div className="card-head"><h3>Employee Tip Breakdown</h3></div>
+          {employees.length===0?<div className="empty">No employees available.</div>:
+            employees.map(e=>{
+              const amount=employeeTotal(e.id);
+              const pct=distributed?amount/distributed*100:0;
+              return <div key={e.id} style={{marginBottom:20}}>
+                <div className="stat-top"><strong style={{color:'var(--text)'}}>{e.name}</strong><span>{money(amount)}</span></div>
+                <div style={{height:7,background:'var(--panel2)',borderRadius:20,marginTop:9,overflow:'hidden'}}>
+                  <div style={{width:pct+'%',height:'100%',background:'var(--green)',borderRadius:20}}></div>
+                </div>
+              </div>
+            })}
+        </div>
+
+        <div className="card">
+          <div className="card-head"><h3>Payment Methods</h3></div>
+          {['Cash','Card (Demo)','Digital Wallet (Demo)'].map(m=>{
+            const count=transactions.filter(t=>t.method===m).length;
+            const value=transactions.filter(t=>t.method===m).reduce((s,t)=>s+t.tip,0);
+            return <div className="receipt-row" key={m}>
+              <div><strong>{m}</strong><div style={{color:'var(--muted)',marginTop:5}}>{count} transactions</div></div>
+              <strong className="green-text">{money(value)}</strong>
+            </div>;
+          })}
+        </div>
+      </div>
+
+      <div className="card" style={{marginTop:19}}>
+        <div className="card-head"><h3>Data Management</h3></div>
+        <p style={{fontSize:12,color:'var(--muted)'}}>Your information is stored in this browser using LocalStorage. Export a CSV backup before resetting your demo data.</p>
+        <div style={{display:'flex',gap:10,flexWrap:'wrap',marginTop:16}}>
+          <button className="secondary" onClick={exportCSV}>⇩ Download CSV Backup</button>
+          <button className="secondary danger" onClick={resetDemo}>↻ Restore Demo Data</button>
+        </div>
+      </div>
+    </>;
+  }
+
+  function EmployeeModal() {
+    return <div className="modal-overlay" onClick={()=>setModal(null)}>
+      <div className="modal" onClick={e=>e.stopPropagation()}>
+        <h2>{editingId?'Edit Employee':'Add New Employee'}</h2>
+        <div className="field-group">
+          <label>Full Name</label>
+          <input className="field" placeholder="Enter employee name" value={employeeForm.name} onChange={e=>setEmployeeForm(p=>({...p,name:e.target.value}))}/>
+        </div>
+        <div className="field-group">
+          <label>Job Role</label>
+          <input className="field" placeholder="e.g. Senior Waiter" value={employeeForm.role} onChange={e=>setEmployeeForm(p=>({...p,role:e.target.value}))}/>
+        </div>
+        <div className="field-group">
+          <label>Employee Category</label>
+          <select className="field" value={employeeForm.category} onChange={e=>setEmployeeForm(p=>({...p,category:e.target.value}))}>
+            {['Waiter','Chef','Bartender','Manager','Kitchen Staff','Other'].map(c=><option key={c}>{c}</option>)}
+          </select>
+        </div>
+        <div className="modal-actions">
+          <button className="secondary" onClick={()=>setModal(null)}>Cancel</button>
+          <button className="primary" onClick={saveEmployee}>{editingId?'Save Changes':'Add Employee'}</button>
+        </div>
+      </div>
+    </div>;
+  }
+
+  return <div className="app">
+    <aside className="sidebar">
+      <div className="brand">
+        <div className="brand-icon">T</div>
+        <div><h2>tipflow<span style={{color:'var(--green)'}}>.</span></h2><small>RESTAURANT MANAGEMENT</small></div>
+      </div>
+
+      {navItems.map((item,i)=><React.Fragment key={item.id}>
+        {item.group&&<div className="nav-label">{item.group}</div>}
+        <button className={'nav-btn '+(page===item.id?'active':'')} onClick={()=>setPage(item.id)}>
+          <span className="ico">{item.icon}</span><span>{item.label}</span>
+        </button>
+      </React.Fragment>)}
+
+      <div className="sidebar-bottom">
+        <button className="nav-btn" onClick={()=>setDark(!dark)}>
+          <span className="ico">{dark?'☀':'☾'}</span><span>Appearance</span>
+        </button>
+        <div className="profile">
+          <div className="avatar">A</div>
+          <div className="profile-info"><strong>Alex Johnson</strong><small>Restaurant Admin</small></div>
+        </div>
+      </div>
+    </aside>
+
+    <main className="main">
+      <Header/>
+      {page==='dashboard'&&<Dashboard/>}
+      {page==='calculator'&&<Calculator/>}
+      {page==='employees'&&<Employees/>}
+      {page==='history'&&<History/>}
+      {page==='reports'&&<Reports/>}
+    </main>
+
+    {modal==='employee'&&<EmployeeModal/>}
+    {toast&&<div className="toast">✓ &nbsp;{toast}</div>}
+  </div>;
+}
+
+const root=ReactDOM.createRoot(document.getElementById('root'));
+root.render(<App/>);
+</script>
+</body>
+</html>
